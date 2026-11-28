@@ -19,7 +19,7 @@ def islem_degistir(y):
     if len(islem) == 0:
         return
     islem[-1] = y
-    kutu.config(text="".join(islem))
+    ekran_yaz()
 
 
 def temizle():
@@ -29,6 +29,45 @@ def temizle():
     islem.clear()
     kutu.config(text="")
 
+def keys(event):
+    if event.char =="":
+        return
+    if event.char in "0123456789":
+        ekran_guncelle(event.char)
+        return
+    if event.char in "+/%":
+        islemler(event.char)
+        return
+    if event.char in "-":
+        eksi()
+        return
+    if event.char =="*":
+        islemler("x")
+        return
+    if event.keysym =="Return":
+        esittir()
+        return
+    if event.keysym =="BackSpace":
+        sil()
+        return
+    if event.keysym in "cC":
+        temizle()
+        return
+    if event.keysym in ",.":
+        nokta()
+        return     
+
+def ekran_yaz():
+    metin = ""
+    sayi= "".join(birlestir)
+    if islem !=[] and sayi !="" and sayi[0] == "-":
+        sayi = "("+ sayi +")"
+    for i,parca in enumerate(islem):
+        if i % 2 == 0 and i > 0 and parca[0] == "-":
+            parca = "(" + parca + ")"
+        metin += parca
+    kutu.config(text= metin + sayi)
+
 
 def sil():
     if len(birlestir) != 0:
@@ -36,13 +75,11 @@ def sil():
     elif len(islem) == 0:
         return
     else:
-        islem.pop() # +'yı sildi
+        islem.pop()
         birlestir.clear()
         for harf in islem.pop():
             birlestir.append(harf)
-
-    kutu.config(text="".join(islem) + "".join(birlestir))
-        
+    ekran_yaz()
 
 
 def ekran_guncelle(x):
@@ -55,7 +92,7 @@ def ekran_guncelle(x):
     if birlestir == ["0"] and x != ".":
         birlestir.clear()
     birlestir.append(x)
-    kutu.config(text="".join(islem) + "".join(birlestir))
+    ekran_yaz()
 
 
 
@@ -70,32 +107,33 @@ def islemler(A):
         return
     islem.append("".join(birlestir))
     islem.append(A)
-    kutu.config(text="".join(islem))
     birlestir.clear()
-
+    ekran_yaz()
 
 def nokta():
     global sonuc_gosteriliyor
     if "." in birlestir:
         return
-    
+
     if sonuc_gosteriliyor:
         birlestir.clear()
         sonuc_gosteriliyor = False
     
-    if len(birlestir) == 0:
+    if len(birlestir) == 0 or birlestir==["-"]:
             birlestir.append("0")    
     ekran_guncelle(".")
 
 def eksi():
     if len(birlestir) == 0:
+        if islem !=[] and islem[-1] in "+-":
+            islem_degistir("-")
+            return
         birlestir.append("-")
-        kutu.config(text="".join(islem) + "".join(birlestir))
+        ekran_yaz()
     elif birlestir == ["-"]:
         return
     elif len(birlestir) != 0:
         islemler("-") 
-    
 
 def esittir():
     global sonuc_gosteriliyor
@@ -231,5 +269,6 @@ for parca in pencere.grid_slaves():
     if parca != kutu:
         parca.grid_configure(padx =3, pady=3)
 
+pencere.bind("<Key>", keys)
 
 pencere.mainloop()
