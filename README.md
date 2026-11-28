@@ -2,7 +2,7 @@
 
 [English](#english) | [Türkçe](#türkçe)
 
-![Hesap makinesi ekran görüntüsü](ekran_goruntusu.png)
+![Hesap makinesi ekran görüntüsü](hesap_makinesi_screenshot.png) ![Negatif sayılar parantez içinde](hesap_makinesi_parantez_screenshot.png)
 
 ---
 
